@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3B0807">
+  <meta name="description" content="Новогоднее колесо подарков AMiRiZE. Испытай свою удачу!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bruno+Ace&family=Calligraffitti&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <title>New Year Lucky Wheel · AMiRiZE</title>
+  <style>
+  </style>
+</head>
+
+<body>
+  <main class="page" id="gamePage">
+    <div class="layout">
+      <section class="wheel-side" aria-label="Колесо подарков">
+        <div class="wheel-wrap">
+          <div class="wheel-rim"><canvas id="wheel" width="700" height="700"
+              aria-label="Колесо с десятью секторами"></canvas></div>
+          <div class="wheel-center"></div>
+          <div class="pointer" aria-hidden="true"><svg viewBox="0 0 150 100">
+              <path d="M5 50 L120 9 Q200 50 115 91 Z" fill="#592323" />
+              <circle cx="112" cy="50" r="13" fill="#f2d7ca" stroke="#d9bd91" stroke-width="3" />
+            </svg></div>
+        </div>
+      </section>
+      <section class="content">
+        <div class="brand-card" aria-label="New Year Lucky Wheel AMiRiZE">
+          <div class="brand-main">NEW YEAR</div>
+          <div class="brand-script">Lucky Wheel</div>
+        </div>
+        <div class="intro">
+          <h1>Испытай свою удачу!</h1>
+          <p>Крути колесо и забирай свой новогодний подарок от AMiRiZE.</p>
+        </div>
+        <div class="player-name" id="playerLabel"></div>
+        <button class="spin-button" id="spinButton" disabled>КРУТИТЬ!</button>
+        <div class="small-note">AMiRiZE · NEW YEAR SPECIAL</div>
+      </section>
+    </div>
+  </main>
+
+  <section class="modal-backdrop" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal">
+      <div class="modal-kicker">AMiRiZE · New Year</div>
+      <h2 id="welcomeTitle">Добро пожаловать!</h2>
+      <p>Перед тем как испытать удачу, напиши своё имя. Мы сохраним результат, чтобы подарок нашёл своего владельца.</p>
+      <form id="nameForm">
+        <input class="name-input" id="nameInput" type="text" maxlength="60" autocomplete="name" placeholder="Твоё имя"
+          required>
+        <div class="error" id="nameError" aria-live="polite"></div>
+        <button class="modal-button" type="submit">ПРОДОЛЖИТЬ</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="modal-backdrop hidden" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal">
+      <div class="modal-kicker">AMiRiZE · Lucky Wheel</div>
+      <h2 id="resultTitle">Ещё один шанс!</h2>
+      <p id="resultLead">Тебе выпала дополнительная попытка.</p>
+      <div class="result-prize" id="resultPrize">Попробуй ещё раз</div>
+      <p id="resultExtra">Нажми кнопку ниже, чтобы снова испытать удачу.</p>
+      <button class="modal-button" id="resultClose">КРУТИТЬ ЕЩЁ РАЗ</button>
+    </div>
+  </section>
+
+  <section class="certificate-screen hidden" id="certificateScreen" aria-live="polite">
+    <div class="certificate-stack">
+      <article class="certificate-card" aria-label="Подарочный сертификат AMiRiZE">
+        <div class="certificate-brand">AMIRIZE</div>
+        <h1 class="certificate-title">GIFT CERTIFICATE</h1>
+        <div class="certificate-subtitle">New Year Lucky Wheel</div>
+        <p class="certificate-owner-label">ЭТОТ СЕРТИФИКАТ ПРИНАДЛЕЖИТ:</p>
+        <div class="certificate-owner" id="certificateName">ИМЯ УЧАСТНИКА</div>
+        <p class="certificate-result-label">ПОЗДРАВЛЯЕМ! ТВОЙ ВЫИГРЫШ:</p>
+        <h2 class="certificate-prize" id="certificatePrize">СКИДКА 20%</h2>
+        <p class="certificate-extra" id="certificateExtra">на следующий заказ</p>
+        <p class="certificate-article" id="certificateArticle">АРТИКУЛ: AR-000000</p>
+        <p class="certificate-instruction" data-html2canvas-ignore>
+          Скопируй артикул или сделай скриншот сертификата и отправь мастеру при следующем заказе!
+        </p>
+        <button class="copy-article-button" id="copyArticleButton" type="button"  data-html2canvas-ignore>СКОПИРОВАТЬ АРТИКУЛ</button>
+        <button class="copy-article-button" id="downloadCertificateButton" type="button" data-html2canvas-ignore>СКАЧАТЬ СЕРТИФИКАТ</button>
+      </article>
+
+      <a href="index.html">
+        <button class="home-button" id="homeButton" type="button">ВЕРНУТЬСЯ НА ГЛАВНУЮ</button>
+      </a>
+    </div>
+  </section>
+
+  <section class="admin hidden" id="adminPanel">
+    <div class="admin-inner">
+      <div class="admin-head">
+        <h2>AMiRiZE · Результаты розыгрыша</h2>
+        <div class="admin-actions"><button id="exportButton">Скачать CSV</button><button id="clearButton">Очистить
+            записи</button></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="totalCount">0</b><span>Всего участников</span></div>
+        <div class="stat"><b id="retryCount">0</b><span>Дополнительных попыток</span></div>
+        <div class="stat"><b id="prizeCount">0</b><span>Выдано результатов</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Имя</th>
+              <th>Выигрыш</th>
+              <th>Артикул</th>
+              <th>Дата и время</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+        <div class="empty hidden" id="emptyState">Пока никто не участвовал.</div>
+      </div>
+      <p class="admin-warning">Демо-режим: записи хранятся в localStorage только в этом браузере и на этом устройстве.
+        Для реального розыгрыша с разных телефонов подключим сервер и общую базу данных. Страницу администратора
+        обязательно защитим паролем при подключении сервера.</p>
+    </div>
+  </section>
+
+  <script>
+    const PRIZES = [
+      'Скидка 5%', 'Мини-брелок в подарок', 'Скидка 10%', 'Попробуй ещё раз',
+      'Сюрприз в заказ', 'Скидка 15%', 'Бесплатная доставка', 'Скидка 20%',
+      'Дополнительный товар в подарок', 'Подарок на следующий заказ'
+    ];
+
+    // Постоянные артикулы AMiRiZE: один артикул закреплён за каждым подарком.
+    // Для сектора «Попробуй ещё раз» артикул не предусмотрен.
+    const PRIZE_ARTICLES = {
+      'Скидка 5%': 'AR-SALE05',
+      'Мини-брелок в подарок': 'AR-KEYRING',
+      'Скидка 10%': 'AR-SALE10',
+      'Сюрприз в заказ': 'AR-SURPRISE',
+      'Скидка 15%': 'AR-SALE15',
+      'Бесплатная доставка': 'AR-FREESHIP',
+      'Скидка 20%': 'AR-SALE20',
+      'Дополнительный товар в подарок': 'AR-BONUSITEM',
+      'Подарок на следующий заказ': 'AR-NEXTGIFT'
+    };
+    const STORAGE_KEY = 'amirize_giveaway_entries_v1';
+    const USER_KEY = 'amirize_giveaway_player_v1';
+    const COLORS = ['#592323', '#f7e9e1', '#592323', '#f7e9e1', '#592323', '#f7e9e1', '#592323', '#f7e9e1', '#592323', '#f7e9e1'];
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const spinButton = document.getElementById('spinButton');
+    const welcomeModal = document.getElementById('welcomeModal');
+    const resultModal = document.getElementById('resultModal');
+    const nameInput = document.getElementById('nameInput');
+    let player = null;
+    let currentRotation = 0;
+    let spinning = false;
+    let retryUsed = false;
+    let finalPrize = null;
+    let finalArticle = null;
+
+    function drawWheel() {
+      const cx = 350, cy = 350, radius = 333, step = Math.PI * 2 / PRIZES.length;
+      ctx.clearRect(0, 0, 700, 700);
+      for (let i = 0; i < PRIZES.length; i++) {
+        const start = -Math.PI / 2 + i * step, end = start + step;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, radius, start, end); ctx.closePath();
+        ctx.fillStyle = COLORS[i]; ctx.fill();
+        ctx.strokeStyle = 'rgba(89,35,35,.18)'; ctx.lineWidth = 2; ctx.stroke();
+
+        // Подпись приза внутри каждого сектора.
+        const mid = start + step / 2;
+        const labelColor = COLORS[i] === '#592323' ? '#fff3ec' : '#592323';
+        const words = PRIZES[i].split(' ');
+        const lines = [];
+        let line = '';
+        ctx.font = 'bold 17px Arial, sans-serif';
+        for (const word of words) {
+          const candidate = line ? line + ' ' + word : word;
+          if (ctx.measureText(candidate).width > 132 && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = candidate;
+          }
+        }
+        if (line) lines.push(line);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(mid);
+        const lowerHalf = Math.cos(mid) < 0;
+        if (lowerHalf) ctx.rotate(Math.PI);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = labelColor;
+        ctx.font = 'bold 17px Arial, sans-serif';
+        const labelRadius = 218;
+        const lineHeight = 19;
+        const startY = -((lines.length - 1) * lineHeight) / 2;
+        lines.forEach((text, lineIndex) => {
+          ctx.fillText(text, lowerHalf ? -labelRadius : labelRadius, startY + lineIndex * lineHeight, 132);
+        });
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, radius - 2, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(89,35,35,.24)'; ctx.lineWidth = 4; ctx.stroke();
+    }
+    drawWheel();
+
+    function readEntries() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
+    function saveEntries(entries) { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); }
+    function cleanName(value) { return value.trim().replace(/\s+/g, ' '); }
+    function enterName(name) {
+      player = { name, id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(16).slice(2)) };
+      sessionStorage.setItem(USER_KEY, JSON.stringify(player));
+      document.getElementById('playerLabel').textContent = 'Участник: ' + player.name;
+      welcomeModal.classList.add('hidden');
+      spinButton.disabled = false;
+    }
+    document.getElementById('nameForm').addEventListener('submit', e => {
+      e.preventDefault(); const name = cleanName(nameInput.value);
+      if (name.length < 2) { document.getElementById('nameError').textContent = 'Напиши имя (минимум 2 символа).'; return; }
+      document.getElementById('nameError').textContent = ''; enterName(name);
+    });
+
+    function choosePrize() { return Math.floor(Math.random() * PRIZES.length); }
+    function spin() {
+      if (spinning || !player) return;
+      const index = choosePrize();
+      spinning = true; spinButton.disabled = true; spinButton.textContent = 'КОЛЕСО ВРАЩАЕТСЯ…';
+      const slice = 360 / PRIZES.length;
+      // Указатель расположен справа (0 градусов). Центр сектора должен оказаться под ним.
+      const target = ((72 - index * slice) % 360 + 360) % 360;
+      const normalized = ((currentRotation % 360) + 360) % 360;
+      const extra = 360 * (5 + Math.floor(Math.random() * 3));
+      const delta = extra + ((target - normalized + 360) % 360);
+      currentRotation += delta;
+      canvas.style.transform = `rotate(${currentRotation}deg)`;
+      window.setTimeout(() => {
+        spinning = false;
+        const prize = PRIZES[index];
+        if (prize === 'Попробуй ещё раз') {
+          retryUsed = true;
+          document.getElementById('resultTitle').textContent = 'Ещё один шанс!';
+          document.getElementById('resultLead').textContent = 'Тебе выпала дополнительная попытка:';
+          document.getElementById('resultPrize').textContent = 'Попробуй ещё раз';
+          document.getElementById('resultExtra').textContent = 'Нажми кнопку ниже, чтобы снова испытать удачу.';
+          document.getElementById('resultClose').textContent = 'КРУТИТЬ ЕЩЁ РАЗ';
+          resultModal.classList.remove('hidden');
+          spinButton.disabled = false; spinButton.textContent = 'КРУТИТЬ ЕЩЁ РАЗ!';
+          return;
+        }
+        finalPrize = prize;
+        finalArticle = PRIZE_ARTICLES[finalPrize];
+        const entries = readEntries();
+        entries.push({ id: player.id, name: player.name, prize: finalPrize, article: finalArticle, date: new Date().toISOString(), retries: retryUsed ? 1 : 0 });
+        saveEntries(entries);
+        showCertificate();
+        spinButton.textContent = 'РЕЗУЛЬТАТ ПОЛУЧЕН';
+      }, 5350);
+    }
+    function showCertificate() {
+      document.getElementById('certificateName').textContent = player.name;
+      document.getElementById('certificatePrize').textContent = finalPrize;
+      document.getElementById('certificateArticle').textContent = 'АРТИКУЛ: ' + finalArticle;
+      const extra = document.getElementById('certificateExtra');
+      extra.textContent = finalPrize === 'Подарок на следующий заказ' ? 'на следующий заказ' : 'подарок от AMiRiZE';
+      document.getElementById('gamePage').classList.add('hidden');
+      welcomeModal.classList.add('hidden');
+      resultModal.classList.add('hidden');
+      document.getElementById('certificateScreen').classList.remove('hidden');
+    }
+    async function copyArticle() {
+      const button = document.getElementById('copyArticleButton');
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(finalArticle);
+        } else {
+          const field = document.createElement('textarea');
+          field.value = finalArticle;
+          field.style.position = 'fixed'; field.style.opacity = '0';
+          document.body.appendChild(field); field.select();
+          const copied = document.execCommand('copy');
+          field.remove();
+          if (!copied) throw new Error('copy failed');
+        }
+        button.textContent = 'АРТИКУЛ СКОПИРОВАН ✓';
+      } catch {
+        button.textContent = 'АРТИКУЛ: ' + finalArticle;
+      }
+    }
+    document.getElementById('copyArticleButton').addEventListener('click', copyArticle);
+    document.getElementById('homeButton').addEventListener('click', () => { window.location.href = '/'; });
+
+    spinButton.addEventListener('click', spin);
+    document.getElementById('resultClose').addEventListener('click', () => {
+      resultModal.classList.add('hidden');
+      if (retryUsed && !finalPrize) { spinButton.disabled = false; spinButton.textContent = 'КРУТИТЬ ЕЩЁ РАЗ!'; }
+    });
+
+    // Admin preview: open the page with ?admin=1
+    function renderAdmin() {
+      const entries = readEntries();
+      document.getElementById('totalCount').textContent = entries.length;
+      document.getElementById('retryCount').textContent = entries.reduce((n, e) => n + (e.retries || 0), 0);
+      document.getElementById('prizeCount').textContent = entries.length;
+      const body = document.getElementById('resultsBody'); body.innerHTML = '';
+      document.getElementById('emptyState').classList.toggle('hidden', entries.length > 0);
+      [...entries].reverse().forEach((entry, i) => {
+        const tr = document.createElement('tr');
+        const values = [entries.length - i, entry.name, entry.prize, entry.article || '', new Date(entry.date).toLocaleString('ru-RU')];
+        values.forEach(value => { const td = document.createElement('td'); td.textContent = value; tr.appendChild(td); });
+        body.appendChild(tr);
+      });
+    }
+    if (new URLSearchParams(location.search).get('admin') === '1') {
+      document.getElementById('gamePage').classList.add('hidden');
+      welcomeModal.classList.add('hidden'); resultModal.classList.add('hidden');
+      document.getElementById('adminPanel').classList.remove('hidden'); renderAdmin();
+    }
+    document.getElementById('exportButton').addEventListener('click', () => {
+      const entries = readEntries();
+      const rows = [['Имя', 'Подарок', 'Артикул', 'Дата', 'Дополнительная попытка'], ...entries.map(e => [e.name, e.prize, e.article || '', new Date(e.date).toLocaleString('ru-RU'), e.retries ? 'Да' : 'Нет'])];
+      const csv = '\uFEFF' + rows.map(row => row.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'AMiRiZE-giveaway-results.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+    document.getElementById('clearButton').addEventListener('click', () => {
+      if (confirm('Точно удалить все результаты из этого браузера?')) { localStorage.removeItem(STORAGE_KEY); renderAdmin(); }
+    });
+
+
+
+    
+document.getElementById('downloadCertificateButton').addEventListener('click', async function () {
+    const certificate = document.querySelector('.certificate-card');
+
+    const wrapper = document.createElement('div');
+
+    wrapper.style.cssText = `
+        position: fixed;
+        left: -10000px;
+        top: 0;
+        width: ${certificate.getBoundingClientRect().width}px;
+        padding: 22px;
+        box-sizing: content-box;
+        background: #3B0807;
+    `;
+
+    const clone = certificate.cloneNode(true);
+
+    clone.style.width = '100%';
+    clone.style.height = 'auto';
+    clone.style.minHeight = '0';
+    clone.style.overflow = 'visible';
+    clone.style.boxSizing = 'border-box';
+
+    // Настраиваем полосу с именем
+    const owner = clone.querySelector('.certificate-owner');
+
+    owner.style.width = 'min(100%, 334px)';
+    owner.style.minHeight = '48px';
+    owner.style.borderRadius = '999px';
+    owner.style.background = '#3B0807';
+    owner.style.overflow = 'hidden';
+    owner.style.boxShadow = 'none';
+
+    // Убираем кнопку скачивания
+    clone.querySelector('#downloadCertificateButton')?.remove();
+
+    // Оставляем кнопку копирования внизу сертификата
+    clone.querySelector('#copyArticleButton')?.remove();
+
+    // Не даём тексту артикула перекрываться кнопкой
+    const article = clone.querySelector('.certificate-article');
+    article.style.marginBottom = '0';
+    article.style.flexShrink = '0';
+
+    const instruction = clone.querySelector('.certificate-instruction');
+    instruction.style.display = 'block';
+    instruction.style.margin = '25px 0 0';
+    instruction.style.flexShrink = '0';
+
+    wrapper.appendChild(clone);
+    document.body.appendChild(wrapper);
+
+    try {
+        await document.fonts.ready;
+
+        const canvas = await html2canvas(wrapper, {
+            scale: 3,
+            backgroundColor: '#3B0807',
+            useCORS: true,
+            width: wrapper.scrollWidth,
+            height: wrapper.scrollHeight,
+            windowWidth: document.documentElement.clientWidth
+        });
+
+        const link = document.createElement('a');
+        link.download = 'AMiRiZE-Certificate.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+    } finally {
+        wrapper.remove();
+    }
+});
+
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</body>
+
+</html>
